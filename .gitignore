@@ -1,0 +1,25 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.env/
+
+# Django stuff
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# VS Code settings
+.vscode/
+
+# Environment variables
+.env
+
+# Migrations cache (optional if you regenerate them)
+*/migrations/__pycache__/

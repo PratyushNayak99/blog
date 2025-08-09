@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Superuser Terminal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      --primary-glow: #00ff88;
+      --secondary-glow: #00ffff;
+      --bg-dark: #0a0a0a;
+      --bg-terminal: #000000;
+      --text-primary: #00ff88;
+      --text-secondary: #ffffff;
+      --text-command: #00ffff;
+      --border-color: rgba(0, 255, 136, 0.3);
+      --glow-size: 0 0 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0f0f0f 100%);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', 'Courier New', Courier, monospace;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: gridMove 20s linear infinite;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      position: absolute;
+      background: var(--primary-glow);
+      border-radius: 50%;
+      opacity: 0.6;
+      animation: float 6s infinite linear;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) scale(0);
+        opacity: 0;
+      }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% {
+        transform: translateY(-100px) scale(1);
+        opacity: 0;
+      }
+    }
+
+    .terminal {
+      width: 100%;
+      height: 100vh;
+      padding: 2rem;
+      background: 
+        radial-gradient(ellipse at center, rgba(0, 20, 0, 0.9) 0%, rgba(0, 0, 0, 0.95) 100%);
+      backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 10;
+      border: 2px solid var(--border-color);
+      box-shadow: 
+        var(--glow-size) rgba(0, 255, 136, 0.3),
+        inset var(--glow-size) rgba(0, 255, 136, 0.05);
+      animation: terminalGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes terminalGlow {
+      0% { 
+        box-shadow: 
+          0 0 30px rgba(0, 255, 136, 0.2),
+          inset 0 0 30px rgba(0, 255, 136, 0.03);
+      }
+      100% { 
+        box-shadow: 
+          0 0 50px rgba(0, 255, 136, 0.4),
+          inset 0 0 50px rgba(0, 255, 136, 0.08);
+      }
+    }
+
+    .bootup {
+      animation: boot 1s ease-out;
+      white-space: pre-line;
+      color: #ccc;
+      margin-bottom: 2rem;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 8px;
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bootup::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.1), transparent);
+      animation: bootScan 2s ease-in-out;
+    }
+
+    @keyframes boot {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes bootScan {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    .terminal-output {
+      flex: 1;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      padding: 1.5rem;
+      background: 
+        radial-gradient(ellipse at center, rgba(0, 20, 0, 0.9) 0%, rgba(0, 0, 0, 1) 100%),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 255, 136, 0.03) 2px,
+          rgba(0, 255, 136, 0.03) 4px
+        );
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+      animation: screenFlicker 0.15s infinite linear alternate;
+    }
+
+    @keyframes screenFlicker {
+      0% { opacity: 1; }
+      98% { opacity: 1; }
+      99% { opacity: 0.98; }
+      100% { opacity: 1; }
+    }
+
+    .terminal-output::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .terminal-output::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 4px;
+    }
+
+    .terminal-output::-webkit-scrollbar-thumb {
+      background: linear-gradient(45deg, var(--primary-glow), var(--secondary-glow));
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+
+    .terminal-output::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(45deg, var(--secondary-glow), var(--primary-glow));
+    }
+
+    .terminal-output .command-block {
+      margin-bottom: 1.5rem;
+      padding: 0.5rem 0;
+      border-left: 3px solid rgba(0, 255, 136, 0.3);
+      padding-left: 1rem;
+    }
+
+    .terminal-output .command {
+      color: var(--text-command);
+      text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .terminal-output .response {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      padding-left: 1rem;
+    }
+
+    .input-line {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .input-line::before {
+      content: '>>> ';
+      color: var(--primary-glow);
+      font-weight: bold;
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+      animation: promptPulse 2s ease-in-out infinite;
+      min-width: 50px;
+    }
+
+    @keyframes promptPulse {
+      0%, 100% { text-shadow: 0 0 10px rgba(0, 255, 136, 0.5); }
+      50% { text-shadow: 0 0 20px rgba(0, 255, 136, 0.8); }
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background-color: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      outline: none;
+      font-family: inherit;
+      font-weight: 400;
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+      caret-color: var(--primary-glow);
+    }
+
+    input[type="text"]::placeholder {
+      color: rgba(0, 255, 136, 0.4);
+      font-style: italic;
+    }
+
+    input[type="text"]:focus {
+      text-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 2rem;
+      right: 2rem;
+      cursor: pointer;
+      background: linear-gradient(45deg, rgba(0, 255, 136, 0.1), rgba(0, 255, 200, 0.1));
+      border: 2px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.75rem 1.5rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      font-weight: 500;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+      z-index: 20;
+    }
+
+    .theme-toggle:hover {
+      background: linear-gradient(45deg, rgba(0, 255, 136, 0.2), rgba(0, 255, 200, 0.2));
+      box-shadow: 0 0 25px rgba(0, 255, 136, 0.6);
+      transform: translateY(-2px);
+      text-shadow: 0 0 15px rgba(0, 255, 136, 0.8);
+    }
+
+    /* Light mode styles */
+    .light-mode {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 50%, #f8f9fa 100%);
+      color: #2c3e50;
+      --text-primary: #2c3e50;
+      --text-secondary: #34495e;
+      --text-command: #3498db;
+      --border-color: rgba(52, 152, 219, 0.3);
+      --primary-glow: #3498db;
+      --secondary-glow: #2980b9;
+    }
+
+    .light-mode::before {
+      background-image: 
+        linear-gradient(rgba(52, 152, 219, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(52, 152, 219, 0.05) 1px, transparent 1px);
+    }
+
+    .light-mode .terminal {
+      background: 
+        radial-gradient(ellipse at center, rgba(248, 249, 250, 0.95) 0%, rgba(233, 236, 239, 0.9) 100%);
+      border-color: var(--border-color);
+      box-shadow: 
+        0 0 30px rgba(52, 152, 219, 0.2),
+        inset 0 0 30px rgba(52, 152, 219, 0.05);
+    }
+
+    .light-mode .terminal-output {
+      background: 
+        radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0%, rgba(248, 249, 250, 1) 100%),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(52, 152, 219, 0.03) 2px,
+          rgba(52, 152, 219, 0.03) 4px
+        );
+      color: var(--text-secondary);
+    }
+
+    .light-mode .bootup {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: var(--border-color);
+      color: #666;
+    }
+
+    .light-mode .input-line {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: var(--border-color);
+    }
+
+    .light-mode .particle {
+      background: var(--primary-glow);
+    }
+
+    .light-mode .terminal-output::-webkit-scrollbar-thumb {
+      background: linear-gradient(45deg, #3498db, #2980b9);
+      box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+    }
+
+    /* Terminal header effect */
+    .terminal::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, 
+        transparent 0%, 
+        var(--primary-glow) 20%, 
+        var(--secondary-glow) 50%, 
+        var(--primary-glow) 80%, 
+        transparent 100%);
+      animation: headerScan 3s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    @keyframes headerScan {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body class="dark-mode">
+  <!-- Floating particles -->
+  <div class="particles" id="particles"></div>
+
+  <div class="terminal">
+    <div class="bootup" id="bootup">
+      Initializing Super Terminal...
+      Loading system modules...
+      Superuser access granted.
+    </div>
+
+    <div class="terminal-output" id="terminal-output">
+      {% if output %}
+      <div class="command-block">
+        <div class="command">>>> {{ command }}</div>
+        <div class="response">{{ output }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <form method="POST" class="input-line" id="terminal-form">
+      {% csrf_token %}
+      <input type="text" name="command" id="command-input" autocomplete="off" autofocus placeholder="Type a command..." />
+    </form>
+  </div>
+
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <script>
+    const input = document.getElementById('command-input');
+    const output = document.getElementById('terminal-output');
+    const form = document.getElementById('terminal-form');
+
+    let history = [];
+    let historyIndex = -1;
+
+    // Create floating particles
+    function createParticle() {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.width = particle.style.height = Math.random() * 3 + 1 + 'px';
+      particle.style.animationDuration = Math.random() * 3 + 3 + 's';
+      particle.style.animationDelay = Math.random() * 2 + 's';
+      
+      document.getElementById('particles').appendChild(particle);
+      
+      setTimeout(() => {
+        particle.remove();
+      }, 6000);
+    }
+
+    // Generate particles
+    setInterval(createParticle, 300);
+
+    form.addEventListener('submit', function (e) {
+      // Allow Django to handle POST normally
+      history.push(input.value);
+      historyIndex = history.length;
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (historyIndex > 0) {
+          historyIndex--;
+          input.value = history[historyIndex];
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (historyIndex < history.length - 1) {
+          historyIndex++;
+          input.value = history[historyIndex];
+        } else {
+          input.value = "";
+        }
+      }
+    });
+
+    function toggleTheme() {
+      const body = document.body;
+      if (body.classList.contains("dark-mode")) {
+        body.classList.remove("dark-mode");
+        body.classList.add("light-mode");
+      } else {
+        body.classList.remove("light-mode");
+        body.classList.add("dark-mode");
+      }
+    }
+
+    // Focus input when clicking on terminal
+    output.addEventListener('click', () => {
+      input.focus();
+    });
+
+    // Auto-scroll to bottom
+    function scrollToBottom() {
+      output.scrollTop = output.scrollHeight;
+    }
+
+    // Initialize
+    scrollToBottom();
+  </script>
+</body>
+</html>
